@@ -3,6 +3,7 @@ from tass.core.registry import HookRegistry
 from tass.core.registry.hooks import HookDefinition
 from tass.core.hooks.hook_cfg import HookEvent, HookConfig, HookResult
 from tass.core.exceptions.hook_errors import CriticalHookExecutionError, HookExecutionError
+from tass.core.exceptions.registry_errors import TASSHookNotFoundError as NoHookError
 
 
 logger = getLogger(__name__)
@@ -105,6 +106,8 @@ class HookDispatcher():
 
 
 def _fire(trigger: HookEvent, hook_cfg: HookConfig):
+    _name = "Unresolved"
+    critical = None
     try:
         hook = HookRegistry.resolve(hook_cfg.namespace, hook_cfg.hook)
         critical = _is_critical(hook_cfg, hook)

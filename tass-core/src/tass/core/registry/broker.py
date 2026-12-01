@@ -1,4 +1,4 @@
-from tass.core.exceptions.registry_errors import NoSuchTASSRegistryError as RegistryError, TASSCommandNotFoundError as CommandError
+from tass.core.exceptions.registry_errors import NoSuchTASSRegistryError as RegistryError, TASSRegistryLookupError as MissingError
 from .registry import Registry
 from tass.core.log.logging import getLogger
 
@@ -6,21 +6,26 @@ logger = getLogger(__name__)
 
 
 class BaseBroker(Registry):
-    def __init__(self):
+    def __init__(self, name):
         super().__init__()
+        self._name = name
+
+    @property
+    def name(self):
+        return self._name
 
 
 class BrokerRegistry(Registry):
     def register(self, name: str, fallback: str, command_module: str, broker: type[BaseBroker], **kwargs):
         if name in self._registry:
             return self.get(name)
-        registry = broker(fallback, command_module, **kwargs)
+        registry = broker(name, fallback, command_module, **kwargs)
         return super().register(registry, name)
 
     def get(self, name):
         rx = super().get(name)
         if rx is None:
-            raise RegistryError()
+            raise RegistryError("%s - No such registry found", name)
         return rx
 
     def get_command(self, namespace, command):
@@ -51,7 +56,7 @@ class BrokerRegistry(Registry):
             fn = prime.get(command)
             logger.debug("Resolved %s in %s", command, namespace)
             return fn
-        except CommandError as e:
+        except MissingError as e:
             fb = prime.fallback or fallback
             if fb and fb is not namespace:
                 fn = _fallback(fb)

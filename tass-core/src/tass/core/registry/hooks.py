@@ -7,7 +7,9 @@ from importlib import import_module
 from .broker import BaseBroker
 from ..log.logging import getLogger
 from tass.core.hooks.hook_cfg import HookEvent
-from tass.core.exceptions.hook_errors import HookError, HookDefinitionError
+from tass.core.exceptions.hook_errors import HookDefinitionError
+from tass.core.exceptions.registry_errors import TASSHookNotFoundError
+
 
 logger = getLogger(__name__)
 
@@ -41,10 +43,14 @@ class HookDefinition():
 
 
 class HookBroker(BaseBroker):
-    def __init__(self, fallback, path):
-        super().__init__()
+    def __init__(self, name, fallback, path):
+        super().__init__(name)
         self._fallback = fallback
         self._path = path
+
+    @property
+    def fallback(self):
+        return self._fallback
 
     def get(self, name):
             if not self.registry:
@@ -57,7 +63,7 @@ class HookBroker(BaseBroker):
                     raise e
             fn = super().get(name)
             if fn is None:
-                raise HookError()
+                raise TASSHookNotFoundError(name, self.name)
             return fn
 
     def hook(self, fn=None, *,
