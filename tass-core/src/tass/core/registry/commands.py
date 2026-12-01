@@ -1,8 +1,8 @@
+import inspect
+
 from functools import wraps
 from importlib import import_module
 from exceptiongroup import ExceptionGroup
-import inspect
-
 from .broker import BaseBroker
 from tass.core.log.logging import getLogger
 from tass.core.exceptions.registry_errors import TASSCommandNotFoundError as CommandError
