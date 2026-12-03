@@ -1,8 +1,8 @@
+import inspect
+
 from functools import wraps
 from importlib import import_module
 from exceptiongroup import ExceptionGroup
-import inspect
-
 from .broker import BaseBroker
 from tass.core.log.logging import getLogger
 from tass.core.exceptions.registry_errors import TASSCommandNotFoundError as CommandError
@@ -13,8 +13,9 @@ logger = getLogger(__name__)
 
 
 class FinderBroker(BaseBroker):
-    def __init__(self, module: str):
-        super().__init__()
+    def __init__(self, name,
+                 module: str):
+        super().__init__(name)
         self._path = module
     
     def finder(self, fn=None, *, name):
@@ -27,7 +28,7 @@ class FinderBroker(BaseBroker):
             return self.register(wrapper, _name)
         if fn:
             return decorator(fn)
-        return decorator 
+        return decorator
 
     def get(self, name):
         if not self.registry:
@@ -36,10 +37,11 @@ class FinderBroker(BaseBroker):
 
 
 class CommandBroker(BaseBroker):
-    def __init__(self, fallback, 
+    def __init__(self, name, 
+                 fallback, 
                  path: str,
                  default_retries: int=0):
-        super().__init__()
+        super().__init__(name)
         self._path = path
         self._fallback = fallback
         self._default_retries = default_retries      
@@ -141,11 +143,12 @@ class CommandBroker(BaseBroker):
 
 
 class SeleniumCommandBroker(CommandBroker):
-    def __init__(self, fallback, 
+    def __init__(self, name,
+                 fallback, 
                  path: str,
                  default_retries: int=0,
                  finder: FinderBroker=None):
-        super().__init__(fallback, path, default_retries)
+        super().__init__(name, fallback, path, default_retries)
         self._finder = finder
 
     # Decorator to define finding function

@@ -8,6 +8,7 @@ class TassJob(TassFile):
 
     def __init__(self, path,
                  _meta=None,
+                 hooks=[],
                  **kwargs):
         super().__init__(path, **kwargs)
         self._start_time = 'not started'
@@ -25,6 +26,7 @@ class TassJob(TassFile):
                 "pages-path": "./pages"
             }
         self._meta = _meta
+        self._hooks = hooks
 
     def __str__(self):
         str_ = f"""
@@ -53,6 +55,10 @@ class TassJob(TassFile):
     def has_error(self):
         return self._has_error
 
+    @property
+    def hooks(self):
+        return self._hooks
+
     def record_error(self):
         self._has_error = True
 
@@ -66,12 +72,12 @@ class TassJob(TassFile):
             "test_cases": [c.toJson() for c in self._completed_cases]
         }
 
+
     def collect(self):
         self._start_time = datetime.now().strftime("%d-%m-%Y--%H_%M_%S")
         self.logger.info("Start time (%s): %s", self.uuid, self._start_time)
         self._status = "incomplete"
         for case in self._test_cases:
-
             self.logger.debug("Collected: %r", case)
             yield case
 

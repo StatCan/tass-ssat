@@ -35,6 +35,9 @@
                             "type": "string"
                         }
                     }
+                },
+                "hooks":{
+                    "$ref": "#/$defs/uuid-list"
                 }
             }
         },
@@ -113,10 +116,13 @@
                     "description": "Contains the various configurations for running a case.",
                     "properties": {
                         "browser": {
-                            "ref": "#/$defs/uuid",
+                            "$ref": "#/$defs/uuid",
                             "description": "The uuid of the browser used in this configuration."
                         }
                     }
+                },
+                "hooks": {
+                    "$ref": "#/$defs/uuid-list"
                 }
             }
         },
@@ -124,7 +130,9 @@
             "type": "object",
             "description": "Describes a singular test case. Test cases should be independant of one another.",
             "properties": {
-                "uuid": {"$ref": "#/$defs/uuid"},
+                "uuid": {
+                    "$ref": "#/$defs/uuid"
+                },
                 "title": {
                     "type": "string",
                     "description": "Human readable descriptor for the test case."
@@ -133,7 +141,13 @@
                     "type": "string",
                     "description": "Version of the application being tested."
                 },
-                "steps": {"$ref": "#/$defs/uuid-list"}
+                "steps": {
+                    "$ref": "#/$defs/uuid-list"
+                },
+                "hooks": {
+                    "$ref": "#/$defs/uuid-list",
+                    "description": "Optional list of hooks for this "
+                }
             },
             "required": ["uuid", "title", "steps"]
         },
@@ -193,6 +207,9 @@
                                     "description": "Key value pairs to set preferences of a browser."
                                 }
                             }
+                        },
+                        "hooks": {
+                            "$ref": "#/$defs/uuid-list"
                         }
                     }
                 }
@@ -240,6 +257,9 @@
                         "appium:driver": {
                             "type": "object",
                             "description": "Capabilities for the appium driver."
+                        },
+                        "hooks": {
+                            "$ref": "#/$defs/uuid-list"
                         }
 
                     },
@@ -252,10 +272,13 @@
             "type": "object",
             "description": "A hook configuration",
             "properties": {
+                "uuid": {
+                    "$ref": "#/$defs/uuid"
+                },
                 "when": {
                     "type": "string",
                     "description": "String representation of the hook triggering event.",
-                    "enum": ["before_run", "before_test", "on_start", "on_failure", "on_completion", "after_test", "after_run"]
+                    "enum": ["before_run", "before_test", "on_start", "on_failure", "on_success", "on_finish", "after_test", "after_run"]
                 },
                 "hook": {
                     "type": "string",
@@ -269,12 +292,16 @@
                     "type": "boolean",
                     "description": "Overwrites default hook failure severity."
                 },
+                "order": {
+                    "type": "integer",
+                    "description": "Number to define order of execution. Smaller values are executed first."
+                },
                 "args": {
                     "type": "object",
                     "description": "JSON object representing keyword arguments passed to the hook prior to execution."
                 }
             },
-            "required": ["when", "hook", "namespace"]
+            "required": ["uuid", "when", "hook", "namespace"]
         }
     }
 }

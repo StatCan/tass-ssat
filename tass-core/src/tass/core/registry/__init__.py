@@ -4,8 +4,8 @@ from .hooks import HookBroker
 
 
 CommandRegistry = BrokerRegistry()
-SeleniumFinders = FBroker("tass.core.actions.locate.selenium_locate")
-AppiumFinders = FBroker("tass.core.actions.locate.appium_locate")
+SeleniumFinders = FBroker("selenium_finder", "tass.core.actions.locate.selenium_locate")
+AppiumFinders = FBroker("appium_finder", "tass.core.actions.locate.appium_locate")
 
 # Selenium modules
 # Selenium should contain all commands
@@ -28,5 +28,5 @@ CoreBroker = CommandRegistry.register("core", None, "tass.core.actions.core.core
 # Hooks
 HookRegistry = BrokerRegistry()
 # CoreHookBroker = Brokers.register("core", None, )
-SeleniumHookBroker = HookRegistry.register("selenium", "core", "", broker=HookBroker)
-AppiumHookBroker = HookRegistry.register("appium", "selenium", "", broker=HookBroker)
+SeleniumHookBroker = HookRegistry.register("selenium", None, "tass.core.hooks.selenium", broker=HookBroker)
+AppiumHookBroker = HookRegistry.register("appium", "selenium", "tass.core.hooks.appium", broker=HookBroker)
