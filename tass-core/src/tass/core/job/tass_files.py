@@ -17,15 +17,7 @@ class TassJob(TassFile):
         self._has_error = False
         self._status = "untested"
         self.logger = getLogger(__name__)
-        if _meta:
-            _meta.setdefault("results-path", "./results")
-            _meta.setdefault("pages-path", "./pages")
-        else:
-            _meta = {
-                "results-path": "./results",
-                "pages-path": "./pages"
-            }
-        self._meta = _meta
+        # Meta values have been moved to the context management
         self._hooks = hooks
 
     def __str__(self):
